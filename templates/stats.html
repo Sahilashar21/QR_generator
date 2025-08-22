@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Statistics</title>
+  <style>
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #a29bfe;
+      --dark: #2d3436;
+      --light: #f9f9f9;
+      --accent: #00b894;
+      --error: #d63031;
+      --success: #00b894;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%); min-height: 100vh; color: var(--dark); padding: 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { margin-bottom: 2rem; }
+    h1 { font-size: 2rem; background: linear-gradient(to right, var(--primary), var(--accent)); -webkit-background-clip: text; color: transparent; }
+    nav { margin-bottom: 2rem; }
+    nav a { text-decoration: none; margin-right: 1rem; font-weight: 600; color: var(--primary); background: white; padding: 0.5rem 1rem; border-radius: var(--radius); box-shadow: var(--shadow); transition: var(--transition); }
+    nav a:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+    .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem; overflow-x: auto; margin-bottom: 2rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: 1rem; border-bottom: 1px solid #eee; }
+    th { background: rgba(108, 92, 231, 0.1); color: var(--primary); font-size: 1rem; }
+    tr:hover { background: rgba(108, 92, 231, 0.05); transition: var(--transition); }
+    footer { text-align: center; margin-top: 3rem; opacity: 0.6; font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      th { display: none; }
+      td { padding: 0.75rem; position: relative; border: none; border-bottom: 1px solid #eee; }
+      td::before { content: attr(data-label); font-weight: bold; color: var(--primary); display: block; margin-bottom: 0.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>QR Code Statistics</h1>
+    </header>
+
+    <nav>
+      <a href="/">QR Generator</a>
+      <a href="/manager">Manager</a>
+      <a href="/history">History</a>
+      <a href="/stats">Statistics</a>
+    </nav>
+
+    <div class="card">
+      <h2>QR Code Type Statistics</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Count</th>
+            <th>View All</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in stats %}
+          <tr>
+            <td data-label="Type">{{ stat._id }}</td>
+            <td data-label="Count">{{ stat.count }}</td>
+            <td data-label="View All"><a href="/stats?type={{ stat._id }}" class="link-btn">Show All</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if qr_type and filtered_qrs %}
+    <div class="card">
+      <h2>All QR Codes of type: {{ qr_type }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>QR ID</th>
+            <th>Data</th>
+            <th>Created At</th>
+            <th>View QR</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for qr in filtered_qrs %}
+          <tr>
+            <td data-label="QR ID">{{ qr.qr_id }}</td>
+            <td data-label="Data">{{ qr.data }}</td>
+            <td data-label="Created At">{{ qr.created_at }}</td>
+            <td data-label="View QR"><a href="/get/{{ qr.qr_id }}" class="link-btn">View QR</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <footer>
+      <p>© 2023 Quantum QR Generator | Secure • Fast • Reliable</p>
+    </footer>
+  </div>
+</body>
+</html>

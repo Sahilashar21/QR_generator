@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum QR Generator</title>
+  <style>
+    /* --- your Quantum theme CSS, unchanged --- */
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #a29bfe;
+      --dark: #2d3436;
+      --light: #f9f9f9;
+      --accent: #00b894;
+      --error: #d63031;
+      --success: #00b894;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%); min-height: 100vh; color: var(--dark); padding: 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; }
+    .logo { display: flex; align-items: center; gap: 1rem; }
+    .logo-icon { width: 50px; height: 50px; background: var(--primary); border-radius: 50%; display: grid; place-items: center; color: white; font-size: 1.5rem; font-weight: bold; }
+    h1 { font-size: 2.5rem; background: linear-gradient(to right, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 0.5rem; }
+    .tagline { color: var(--dark); opacity: 0.8; font-size: 1.1rem; }
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .card { background: white; border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); transition: var(--transition); }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); }
+    .card-title { font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--primary); position: relative; }
+    .card-title::after { content: ''; position: absolute; left: 0; bottom: -8px; width: 50px; height: 3px; background: var(--accent); }
+    .form-group { margin-bottom: 1.5rem; }
+    .radio-group { display: flex; gap: 1.5rem; margin-bottom: 1rem; }
+    .radio-option { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .radio-option input { appearance: none; width: 18px; height: 18px; border: 2px solid var(--secondary); border-radius: 50%; transition: var(--transition); cursor: pointer; }
+    .radio-option input:checked { background: var(--primary); border-color: var(--primary); }
+    .input-field { width: 100%; padding: 1rem; border: 2px solid #eee; border-radius: var(--radius); font-size: 1rem; transition: var(--transition); }
+    .input-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2); }
+    .file-input { display: none; }
+    .file-label { display: block; padding: 1rem; background: rgba(108, 92, 231, 0.1); border: 2px dashed var(--secondary); border-radius: var(--radius); text-align: center; cursor: pointer; transition: var(--transition); }
+    .file-label:hover { background: rgba(108, 92, 231, 0.2); }
+    .file-name { margin-top: 0.5rem; font-size: 0.9rem; color: var(--dark); opacity: 0.7; }
+    .btn { background: var(--primary); color: white; border: none; padding: 1rem 2rem; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition); width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .btn:hover { background: #5649c0; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4); }
+    .btn i { font-size: 1.2rem; }
+    .modules { margin-top: 2rem; }
+    .modules-title { font-size: 1.2rem; margin-bottom: 1rem; color: var(--dark); }
+    .module-list { display: flex; gap: 1rem; list-style: none; }
+    .module-link { display: inline-block; padding: 0.75rem 1.5rem; background: white; border-radius: var(--radius); color: var(--primary); text-decoration: none; font-weight: 600; box-shadow: var(--shadow); transition: var(--transition); }
+    .module-link:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+    .tips-card { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .tips-title { font-size: 1.5rem; margin-bottom: 1rem; color: var(--primary); }
+    .tips-list { list-style: none; padding: 0; }
+    .tip { margin-bottom: 0.5rem; color: var(--dark); }
+    footer { text-align: center; margin-top: 5rem; color: var(--dark); opacity: 0.6; font-size: 0.9rem; }
+    @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } .radio-group { flex-direction: column; gap: 0.5rem; } .module-list { flex-wrap: wrap; } }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">Q</div>
+        <div>
+          <h1>Quantum QR Generator</h1>
+          <p class="tagline">Transform any content into scannable magic</p>
+        </div>
+      </div>
+      {% if logged_in %}
+        <a href="/logout" class="module-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      {% endif %}
+    </header>
+
+    {% if not logged_in %}
+    <div class="main-grid">
+      <div class="card">
+        <h2 class="card-title">Login</h2>
+        <form action="/login" method="post">
+          <div class="form-group">
+            <input type="text" name="username" class="input-field" placeholder="Username" required>
+          </div>
+          <div class="form-group">
+            <input type="password" name="password" class="input-field" placeholder="Password" required>
+          </div>
+          <button type="submit" class="btn"><i class="fas fa-sign-in-alt"></i> Login</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Signup</h2>
+        <form action="/signup" method="post">
+          <div class="form-group">
+            <input type="text" name="username" class="input-field" placeholder="Choose Username" required>
+          </div>
+          <div class="form-group">
+            <input type="password" name="password" class="input-field" placeholder="Choose Password" required>
+          </div>
+          <button type="submit" class="btn"><i class="fas fa-user-plus"></i> Signup</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="main-grid">
+      <div class="card generator-card">
+        <h2 class="card-title">Create New QR Code</h2>
+        <form action="/generate" method="post" enctype="multipart/form-data">
+          <div class="form-group">
+            <p>Select content type:</p>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="qr_type" value="text" checked><span>Text</span></label>
+              <label class="radio-option"><input type="radio" name="qr_type" value="url"><span>URL</span></label>
+              <label class="radio-option"><input type="radio" name="qr_type" value="file"><span>File</span></label>
+            </div>
+          </div>
+          <div class="form-group" id="text-group"><input type="text" name="text_data" class="input-field" placeholder="Enter your text here..."></div>
+          <div class="form-group" style="display:none;" id="url-group"><input type="text" name="url_data" class="input-field" placeholder="https://example.com"></div>
+          <div class="form-group" style="display:none;" id="file-group">
+            <input type="file" name="file_data" class="file-input" id="file-input">
+            <label for="file-input" class="file-label"><i class="fas fa-cloud-upload-alt"></i> Select File to Encode</label>
+            <div class="file-name" id="file-name">No file selected</div>
+          </div>
+          <button type="submit" class="btn"><i class="fas fa-qrcode"></i> Generate QR Code</button>
+        </form>
+        <div class="modules">
+          <p class="modules-title">Advanced Modules</p>
+          <ul class="module-list">
+            <li><a href="/manager" class="module-link"><i class="fas fa-tasks"></i> QR Manager</a></li>
+            <li><a href="/stats" class="module-link"><i class="fas fa-chart-line"></i> Statistics</a></li>
+            <li><a href="/history" class="module-link"><i class="fas fa-history"></i> History</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card tips-card">
+        <h2 class="tips-title">Tips for Creating Effective QR Codes</h2>
+        <ul class="tips-list">
+          <li class="tip">1. Use a clear and concise URL or text.</li>
+          <li class="tip">2. Ensure the QR code is large enough to be scanned easily.</li>
+          <li class="tip">3. Test the QR code with multiple devices before sharing.</li>
+          <li class="tip">4. Consider adding a call-to-action near the QR code.</li>
+          <li class="tip">5. Use a contrasting color for better visibility.</li>
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+
+    <footer><p>© 2023 Quantum QR Generator | Secure • Fast • Reliable</p></footer>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const textGroup=document.getElementById('text-group');
+      const urlGroup=document.getElementById('url-group');
+      const fileGroup=document.getElementById('file-group');
+      const fileInput=document.getElementById('file-input');
+      const fileName=document.getElementById('file-name');
+      const radioOptions=document.querySelectorAll('input[name="qr_type"]');
+      if(radioOptions){
+        radioOptions.forEach(option=>{
+          option.addEventListener('change',function(){
+            textGroup.style.display='none';
+            urlGroup.style.display='none';
+            fileGroup.style.display='none';
+            if(this.value==='text') textGroup.style.display='block';
+            if(this.value==='url') urlGroup.style.display='block';
+            if(this.value==='file') fileGroup.style.display='block';
+          });
+        });
+      }
+      if(fileInput){
+        fileInput.addEventListener('change',function(){
+          fileName.textContent=this.files.length>0?this.files[0].name:'No file selected';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download QR Code</title>
+  <style>
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #a29bfe;
+      --dark: #2d3436;
+      --light: #f9f9f9;
+      --accent: #00b894;
+      --error: #d63031;
+      --success: #00b894;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%); min-height: 100vh; color: var(--dark); padding: 2rem; }
+    .container { max-width: 800px; margin: 0 auto; }
+    header { margin-bottom: 2rem; }
+    h1 { font-size: 2rem; background: linear-gradient(to right, var(--primary), var(--accent)); -webkit-background-clip: text; color: transparent; }
+    nav { margin-bottom: 2rem; }
+    nav a { text-decoration: none; margin-right: 1rem; font-weight: 600; color: var(--primary); background: white; padding: 0.5rem 1rem; border-radius: var(--radius); box-shadow: var(--shadow); transition: var(--transition); }
+    nav a:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+    .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem; text-align: center; }
+    img { width: 220px; height: 220px; border-radius: var(--radius); border: 2px solid #eee; margin-bottom: 1.5rem; }
+    .btn { background: var(--primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); font-weight: 600; cursor: pointer; text-decoration: none; transition: var(--transition); }
+    .btn:hover { background: #5649c0; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4); }
+    footer { text-align: center; margin-top: 3rem; opacity: 0.6; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Download QR Code</h1>
+    </header>
+
+    <nav>
+      <a href="/">QR Generator</a>
+      <a href="/manager">Manager</a>
+      <a href="/history">History</a>
+      <a href="/stats">Statistics</a>
+    </nav>
+
+    <div class="card">
+      <img src="/get/{{ file_id }}" alt="QR Code">
+      <br>
+      <a href="/get/{{ file_id }}" download class="btn">⬇ Download QR Code</a>
+    </div>
+
+    <footer>
+      <p>© 2023 Quantum QR Generator | Secure • Fast • Reliable</p>
+    </footer>
+  </div>
+</body>
+</html>
