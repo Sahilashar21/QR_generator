@@ -115,24 +115,57 @@ def manager():
     if "username" not in session:
         return redirect(url_for("index"))
 
-    user = users_collection.find_one({"username": session["username"]})
-    if not user or user.get("role") != "admin":
-        flash("Admins only!")
-        return redirect(url_for("index"))
-
+    # No admin check, all logged-in users can access
     qrs = list(qr_collection.find())
     return render_template("manager.html", qrs=qrs)
 
 
 @app.route("/delete/<qr_id>")
 def delete_qr(qr_id):
-    qr_collection.delete_one({"qr_id": ObjectId(qr_id)})
+    qr_collection.delete_one({"qr_id": ObjectId(qr_id)})    
     fs.delete(ObjectId(qr_id))
     return redirect(url_for("manager"))
 
+@app.route("/update/<qr_id>", methods=["POST"])
+def update_qr(qr_id):
+    if "username" not in session:
+        return redirect(url_for("index"))
+
+    new_data = request.form.get("new_data")
+
+    # Generate new QR image
+    qr = qrcode.make(new_data)
+    img_bytes = io.BytesIO()
+    qr.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    # Save new QR in GridFS
+    new_qr_file_id = fs.put(img_bytes.getvalue(), filename="qr.png")
+
+    # Update DB: replace both data + qr_id
+    qr_collection.update_one(
+        {"qr_id": ObjectId(qr_id)},
+        {"$set": {"data": new_data, "qr_id": new_qr_file_id}}
+    )
+
+    # Delete old QR image file from GridFS
+    fs.delete(ObjectId(qr_id))
+
+    return redirect(url_for("manager"))
 
 @app.route("/stats")
 def stats():
+    qr_type = request.args.get("type")  # capture ?type=url etc.
+
+    if qr_type:
+        # Get all QRs of that type
+        filtered_qrs = list(qr_collection.find({"type": qr_type}))
+        return render_template("stats.html", 
+                               qr_type=qr_type, 
+                               filtered_qrs=filtered_qrs, 
+                               stats=None)
+
+    # Default: Show counts grouped by type
     pipeline = [{"$group": {"_id": "$type", "count": {"$sum": 1}}}]
     stats = list(qr_collection.aggregate(pipeline))
     return render_template("stats.html", stats=stats)
