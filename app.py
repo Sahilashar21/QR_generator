@@ -3,7 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from bson import ObjectId
 import datetime, io, qrcode
 from flask import request  # make sure this is imported
-
+import os
 # DB setup
 from db import qr_collection, users_collection, fs
 
@@ -177,4 +177,5 @@ def history():
 
 # ---------------- RUN ----------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))  # Railway sets PORT automatically
+    app.run(host="0.0.0.0", port=port, debug=True)
